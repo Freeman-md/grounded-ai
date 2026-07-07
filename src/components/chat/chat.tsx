@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -27,11 +27,6 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
-  const canSubmit = useMemo(
-    () => input.trim().length > 0 && !isLoading,
-    [input, isLoading]
-  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,29 +93,40 @@ export function Chat() {
   }
 
   return (
-    <section className="mx-auto flex min-h-svh w-full max-w-3xl flex-col px-4 py-6 sm:px-6 lg:py-10">
-      <header className="mb-6 flex flex-col gap-2">
-        <p className="text-sm font-medium text-muted-foreground">
-          Grounded AI / Day 1
-        </p>
-        <h1 className="text-3xl font-semibold tracking-normal">
-          Simple LLM Assistant
-        </h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-          A minimal chat layer powered by one backend OpenAI call.
-        </p>
+    <section className="mx-auto flex min-h-svh w-full max-w-4xl flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <header className="mb-7 grid gap-5 border-b pb-6 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="flex max-w-2xl flex-col gap-3">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Grounded AI / Day 1
+          </p>
+          <h1 className="font-heading text-4xl font-normal leading-none tracking-normal text-foreground sm:text-5xl">
+            Simple LLM Assistant
+          </h1>
+          <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+            A minimal chat layer powered by one backend OpenAI call.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm">
+          <span className="size-2 rounded-full bg-primary" />
+          No retrieval yet
+        </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card">
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card shadow-xl shadow-foreground/5">
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <p className="text-sm font-medium">Assistant</p>
+          <p className="text-xs text-muted-foreground">LLM only</p>
+        </div>
+
+        <div className="flex min-h-[420px] flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
           {messages.map((message) => (
             <article
               key={message.id}
               className={cn(
-                "max-w-[85%] rounded-lg px-3 py-2 text-sm leading-6",
+                "max-w-[85%] rounded-lg px-4 py-3 text-sm leading-6 shadow-sm",
                 message.role === "user"
                   ? "ml-auto bg-primary text-primary-foreground"
-                  : "bg-muted text-foreground"
+                  : "border bg-background text-foreground"
               )}
             >
               {message.content}
@@ -128,14 +134,17 @@ export function Chat() {
           ))}
 
           {isLoading ? (
-            <article className="flex max-w-[85%] items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+            <article className="flex max-w-[85%] items-center gap-2 rounded-lg border bg-background px-4 py-3 text-sm text-muted-foreground shadow-sm">
               <LoaderCircle data-icon="inline-start" className="animate-spin" />
               Thinking
             </article>
           ) : null}
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 border-t p-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3 border-t bg-muted/40 p-4"
+        >
           {error ? (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
@@ -146,7 +155,8 @@ export function Chat() {
             <Textarea
               aria-label="Message"
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onInput={(event) => setInput(event.currentTarget.value)}
+              onKeyUp={(event) => setInput(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -154,12 +164,12 @@ export function Chat() {
                 }
               }}
               placeholder="Ask a question..."
-              className="max-h-40 min-h-20 resize-none"
+              className="max-h-40 min-h-20 resize-none bg-card"
               disabled={isLoading}
             />
             <Button
               type="submit"
-              disabled={!canSubmit}
+              disabled={isLoading}
               className="sm:self-end"
               size="lg"
             >
