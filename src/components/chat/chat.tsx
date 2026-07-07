@@ -99,7 +99,7 @@ export function Chat() {
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Grounded AI / Day 1
           </p>
-          <h1 className="font-heading text-4xl font-normal leading-none tracking-normal text-foreground sm:text-5xl">
+          <h1 className="max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.9] tracking-normal text-foreground sm:text-6xl">
             Simple LLM Assistant
           </h1>
           <p className="max-w-xl text-sm leading-6 text-muted-foreground">

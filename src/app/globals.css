@@ -73,7 +73,7 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.5rem;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback";
   --sidebar: oklch(0.985 0.004 255);
   --sidebar-foreground: oklch(0.18 0.018 260);
   --sidebar-primary: oklch(0.24 0.03 260);
