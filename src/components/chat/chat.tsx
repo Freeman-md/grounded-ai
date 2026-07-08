@@ -18,7 +18,7 @@ const initialMessages: Message[] = [
     id: "welcome",
     role: "assistant",
     content:
-      "Ask me a question. I can reason from the conversation, but I do not have your product or website knowledge yet.",
+      "Ask me about the site. I have a small amount of curated context, and I will say when something is not covered.",
   },
 ];
 
@@ -97,13 +97,13 @@ export function Chat() {
       <header className="mb-7 grid gap-5 border-b pb-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Grounded AI / Day 1
+            Grounded AI / Day 2
           </p>
           <h1 className="max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.9] tracking-normal text-foreground sm:text-6xl">
-            Simple LLM Assistant
+            Context Injection
           </h1>
           <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-            A minimal chat layer powered by one backend OpenAI call.
+            The same assistant, now guided by a small amount of curated site knowledge.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm">
@@ -115,7 +115,7 @@ export function Chat() {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card shadow-xl shadow-foreground/5">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-medium">Assistant</p>
-          <p className="text-xs text-muted-foreground">LLM only</p>
+          <p className="text-xs text-muted-foreground">Prompt context only</p>
         </div>
 
         <div className="flex min-h-[420px] flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">

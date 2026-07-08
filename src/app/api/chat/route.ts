@@ -1,12 +1,21 @@
 import { getOpenAIClient } from "@/lib/openai";
+import { formatSiteKnowledge } from "@/data/site-knowledge";
 
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
 };
 
-const systemPrompt =
-  "You are a concise, helpful AI assistant. Answer clearly and avoid pretending to know private product, website, or company facts that were not provided.";
+const systemPrompt = `
+You are a concise, helpful portfolio assistant.
+
+Use the provided website knowledge when the user asks about the site, its owner, projects, experience, or availability.
+If the answer is not in the provided knowledge, say that clearly instead of guessing.
+Do not pretend to know facts that were not provided.
+
+Website knowledge:
+${formatSiteKnowledge()}
+`.trim();
 
 function isChatMessage(value: unknown): value is ChatMessage {
   if (typeof value !== "object" || value === null) {
