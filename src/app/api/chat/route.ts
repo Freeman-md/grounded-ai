@@ -1,5 +1,5 @@
 import { getOpenAIClient } from "@/lib/openai";
-import { formatSiteKnowledge } from "@/data/site-knowledge";
+import { retrieveRelevantContext } from "@/lib/retrieve-context";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -7,14 +7,12 @@ type ChatMessage = {
 };
 
 const systemPrompt = `
-You are a concise, helpful portfolio assistant.
+You are a concise, factual portfolio assistant.
 
-Use the provided website knowledge when the user asks about the site, its owner, projects, experience, or availability.
-If the answer is not in the provided knowledge, say that clearly instead of guessing.
-Do not pretend to know facts that were not provided.
-
-Website knowledge:
-${formatSiteKnowledge()}
+You must answer using only the provided website context.
+If the retrieved context does not contain the answer, say that you do not know based on the provided website context.
+Do not invent projects, dates, employers, technologies, achievements, or personal details.
+Keep answers short and factual.
 `.trim();
 
 function isChatMessage(value: unknown): value is ChatMessage {
@@ -52,16 +50,47 @@ export async function POST(request: Request) {
       );
     }
 
+    const question = messages[messages.length - 1].content;
+    const retrievedChunks = retrieveRelevantContext(question, 4);
+    const contextBlock =
+      retrievedChunks.length > 0
+        ? retrievedChunks
+            .map((chunk, index) =>
+              [
+                `[Source ${index + 1}]`,
+                `Title: ${chunk.title}`,
+                `Category: ${chunk.category}`,
+                `URL: ${chunk.url}`,
+                `Content: ${chunk.content}`,
+              ].join("\n")
+            )
+            .join("\n\n")
+        : "No relevant website context was retrieved.";
+
     const response = await getOpenAIClient().responses.create({
       model: "gpt-5.4-mini",
       instructions: systemPrompt,
-      input: messages.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
+      input: [
+        {
+          role: "user",
+          content: `Website context:\n${contextBlock}`,
+        },
+        ...messages.map((message) => ({
+          role: message.role,
+          content: message.content,
+        })),
+      ],
     });
 
-    return Response.json({ message: response.output_text });
+    return Response.json({
+      answer: response.output_text,
+      sources: retrievedChunks.map((chunk) => ({
+        id: chunk.id,
+        title: chunk.title,
+        url: chunk.url,
+        score: chunk.score,
+      })),
+    });
   } catch (error) {
     console.error("Chat request failed", error);
 

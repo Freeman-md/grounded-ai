@@ -2,7 +2,7 @@
 
 Grounded AI is a 7-day engineering series that shows how a production-quality AI assistant evolves from a simple LLM call into a grounded RAG pipeline.
 
-Day 1 is intentionally small: a user sends a chat message, a Next.js backend route calls OpenAI, and the response is rendered in the UI. Day 2 adds a small amount of curated site knowledge directly into the prompt. There is still no retrieval, no embeddings, and no vector database.
+Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks so the model only reads a small relevant subset of website knowledge before answering.
 
 ## Published Days
 
@@ -10,6 +10,7 @@ Day 1 is intentionally small: a user sends a chat message, a Next.js backend rou
 | --- | --- | --- |
 | 1 | Simple LLM assistant | Basic chat UI plus one backend OpenAI call |
 | 2 | Context injection | Curated website knowledge added directly to the prompt |
+| 3 | Manual retrieval | Hardcoded chunks selected with simple lexical scoring |
 
 ## Branch Strategy
 
@@ -17,6 +18,7 @@ Day 1 is intentionally small: a user sends a chat message, a Next.js backend rou
 - Each published day lives on its own branch.
 - Day 1 work lives on `day-1-simple-llm`.
 - Day 2 work lives on `day-2-context-injection`.
+- Day 3 work lives on `day-3-manual-retrieval`.
 - Day branches are merged into `main` only when intentionally reviewed.
 
 ## Setup
@@ -41,3 +43,4 @@ OPENAI_API_KEY=
 
 - [Day 1: Simple LLM Assistant](docs/day-1.md)
 - [Day 2: Context Injection](docs/day-2.md)
+- [Day 3: Manual Retrieval](docs/day-3.md)
