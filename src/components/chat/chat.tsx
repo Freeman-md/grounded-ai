@@ -24,7 +24,7 @@ const initialMessages: Message[] = [
     id: "welcome",
     role: "assistant",
     content:
-      "Ask me about the site. I now retrieve a few relevant context chunks before answering, and I will say when the retrieved context is not enough.",
+      "Ask me about the site. I now retrieve the most relevant context by meaning before answering, and I will say when the retrieved context is not enough.",
   },
 ];
 
@@ -110,25 +110,25 @@ export function Chat() {
       <header className="mb-7 grid gap-5 border-b pb-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Grounded AI / Day 3
+            Grounded AI / Day 4
           </p>
           <h1 className="max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.9] tracking-normal text-foreground sm:text-6xl">
-            Manual Retrieval
+            Semantic Retrieval
           </h1>
           <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-            The assistant now selects a few hardcoded context chunks before it answers.
+            The assistant now retrieves relevant context by semantic similarity instead of simple word matching.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm">
           <span className="size-2 rounded-full bg-primary" />
-          Hardcoded retrieval
+          Embedding retrieval
         </div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card shadow-xl shadow-foreground/5">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-medium">Assistant</p>
-          <p className="text-xs text-muted-foreground">Chunk retrieval</p>
+          <p className="text-xs text-muted-foreground">Semantic matches</p>
         </div>
 
         <div className="flex min-h-[420px] flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
@@ -146,7 +146,7 @@ export function Chat() {
               {message.role === "assistant" && message.sources?.length ? (
                 <div className="mt-3 border-t pt-3">
                   <p className="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                    Retrieved sources
+                    Semantic matches
                   </p>
                   <div className="flex flex-col gap-2">
                     {message.sources.map((source) => (

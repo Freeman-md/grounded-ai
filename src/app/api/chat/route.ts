@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     }
 
     const question = messages[messages.length - 1].content;
-    const retrievedChunks = retrieveRelevantContext(question, 4);
+    const retrievedChunks = await retrieveRelevantContext(question, 4);
     const contextBlock =
       retrievedChunks.length > 0
         ? retrievedChunks
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         : "No relevant website context was retrieved.";
 
     const response = await getOpenAIClient().responses.create({
-      model: "gpt-5.4-mini",
+      model: process.env.OPENAI_MODEL ?? "gpt-5.4-mini",
       instructions: systemPrompt,
       input: [
         {
