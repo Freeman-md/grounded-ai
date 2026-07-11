@@ -11,7 +11,9 @@ type Message = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  status?: "grounded" | "insufficient_context";
   sources?: {
+    citation: number;
     id: string;
     score: number;
     title: string;
@@ -24,7 +26,7 @@ const initialMessages: Message[] = [
     id: "welcome",
     role: "assistant",
     content:
-      "Ask me about the site. I retrieve relevant context from the knowledge base before answering, and I will say when it is not enough.",
+      "Ask me about the site. I answer only when relevant website evidence is available, and grounded answers include their sources.",
   },
 ];
 
@@ -71,7 +73,9 @@ export function Chat() {
       const data = (await response.json()) as {
         answer?: string;
         error?: string;
+        status?: "grounded" | "insufficient_context";
         sources?: {
+          citation: number;
           id: string;
           score: number;
           title: string;
@@ -91,6 +95,7 @@ export function Chat() {
           id: crypto.randomUUID(),
           role: "assistant",
           content: assistantContent,
+          status: data.status,
           sources: data.sources ?? [],
         },
       ]);
@@ -110,25 +115,25 @@ export function Chat() {
       <header className="mb-7 grid gap-5 border-b pb-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Grounded AI / Day 5
+            Grounded AI / Day 6
           </p>
           <h1 className="max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.9] tracking-normal text-foreground sm:text-6xl">
-            Vector Database
+            Grounding Guardrails
           </h1>
           <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-            Website knowledge and embeddings now persist in Supabase and are retrieved with pgvector.
+            The assistant answers only when relevant evidence is available. Grounded answers cite sources; weak evidence leads to a clear refusal.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm">
           <span className="size-2 rounded-full bg-primary" />
-          Persistent retrieval
+          Evidence gated
         </div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card shadow-xl shadow-foreground/5">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-medium">Assistant</p>
-          <p className="text-xs text-muted-foreground">Knowledge base</p>
+          <p className="text-xs text-muted-foreground">Grounded responses</p>
         </div>
 
         <div className="flex min-h-[420px] flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
@@ -143,10 +148,17 @@ export function Chat() {
               )}
             >
               <div>{message.content}</div>
+              {message.role === "assistant" && message.status ? (
+                <p className="mt-2 text-xs font-medium text-muted-foreground">
+                  {message.status === "grounded"
+                    ? "Grounded answer"
+                    : "Not enough evidence"}
+                </p>
+              ) : null}
               {message.role === "assistant" && message.sources?.length ? (
                 <div className="mt-3 border-t pt-3">
                   <p className="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                    Retrieved from the knowledge base
+                    Sources used in this answer
                   </p>
                   <div className="flex flex-col gap-2">
                     {message.sources.map((source) => (
@@ -155,7 +167,7 @@ export function Chat() {
                         className="rounded-md border bg-background/70 px-3 py-2 text-xs text-muted-foreground"
                       >
                         <div className="font-medium text-foreground">
-                          {source.title}
+                          [{source.citation}] {source.title}
                         </div>
                         <div>{source.url}</div>
                       </div>

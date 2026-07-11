@@ -2,7 +2,7 @@
 
 Grounded AI is a 7-day engineering series that shows how a production-quality AI assistant evolves from a simple LLM call into a grounded RAG pipeline.
 
-Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces word matching with embeddings. Day 5 moves the chunks and embeddings into Supabase so retrieval persists across server restarts.
+Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces word matching with embeddings. Day 5 moves the chunks and embeddings into Supabase so retrieval persists across server restarts. Day 6 adds an evidence gate so weak retrieval skips the LLM and grounded answers must cite their sources.
 
 ## Published Days
 
@@ -13,6 +13,7 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 | 3 | Manual retrieval | Hardcoded chunks selected with simple lexical scoring |
 | 4 | Semantic retrieval | Embedding-based chunk matching with in-memory similarity scoring |
 | 5 | Vector database | Persistent embeddings and similarity search with Supabase and pgvector |
+| 6 | Grounding guardrails | Evidence gating, deterministic refusal and cited answers |
 
 ## Branch Strategy
 
@@ -23,6 +24,7 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 - Day 3 work lives on `day-3-manual-retrieval`.
 - Day 4 work lives on `day-4-semantic-retrieval`.
 - Day 5 work lives on `day-5-vector-database`.
+- Day 6 work lives on `day-6-grounding-guardrails`.
 - Day branches are merged into `main` only when intentionally reviewed.
 
 ## Setup
@@ -47,6 +49,8 @@ OPENAI_MODEL=
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
+RAG_MATCH_THRESHOLD=0.35
+RAG_MATCH_COUNT=4
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` is server-only. Never prefix it with `NEXT_PUBLIC_`, expose it in client code, or commit it to Git.
@@ -82,6 +86,15 @@ Open `http://localhost:3000`.
 
 All environment variables are read only by server-side code. `OPENAI_MODEL` is optional, and `OPENAI_EMBEDDING_MODEL` defaults to `text-embedding-3-small`.
 
+`RAG_MATCH_THRESHOLD` is the minimum vector similarity retrieval signal, while `RAG_MATCH_COUNT` is the maximum number of chunks to retrieve. Similarity is not a probability that an answer is correct. The values are product and engineering settings that should be tested with real questions.
+
+## Answer Statuses
+
+- `grounded`: relevant chunks were retrieved, the LLM answered from that context, and every citation was validated.
+- `insufficient_context`: retrieval returned no evidence, or the model response lacked valid citations. The assistant returns a safe response and no sources.
+
+Weak retrieval skips the LLM entirely. No database migration is required for Day 6; keep using the Day 5 Supabase migration and seed workflow.
+
 ## Documentation
 
 - [Day 1: Simple LLM Assistant](docs/day-1.md)
@@ -89,3 +102,4 @@ All environment variables are read only by server-side code. `OPENAI_MODEL` is o
 - [Day 3: Manual Retrieval](docs/day-3.md)
 - [Day 4: Semantic Retrieval](docs/day-4.md)
 - [Day 5: Vector Database](docs/day-5.md)
+- [Day 6: Grounding Guardrails](docs/day-6.md)

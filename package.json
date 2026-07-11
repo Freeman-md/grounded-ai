@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx scripts/seed-site-chunks.ts"
+    "seed": "tsx scripts/seed-site-chunks.ts",
+    "test": "tsx --test src/lib/citations.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
