@@ -11,7 +11,7 @@ You are a concise, factual portfolio assistant.
 
 You must answer using only the provided website context.
 If the retrieved context does not contain the answer, say that you do not know based on the provided website context.
-Do not invent projects, dates, employers, technologies, achievements, or personal details.
+Do not invent personal details, employers, projects, dates, skills, technologies, or achievements.
 Keep answers short and factual.
 `.trim();
 
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         : "No relevant website context was retrieved.";
 
     const response = await getOpenAIClient().responses.create({
-      model: process.env.OPENAI_MODEL ?? "gpt-5.4-mini",
+      model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
       instructions: systemPrompt,
       input: [
         {

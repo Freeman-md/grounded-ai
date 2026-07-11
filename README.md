@@ -2,7 +2,7 @@
 
 Grounded AI is a 7-day engineering series that shows how a production-quality AI assistant evolves from a simple LLM call into a grounded RAG pipeline.
 
-Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces simple word matching with semantic retrieval using embeddings, while keeping everything in memory and intentionally small.
+Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces word matching with embeddings. Day 5 moves the chunks and embeddings into Supabase so retrieval persists across server restarts.
 
 ## Published Days
 
@@ -12,6 +12,7 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 | 2 | Context injection | Curated website knowledge added directly to the prompt |
 | 3 | Manual retrieval | Hardcoded chunks selected with simple lexical scoring |
 | 4 | Semantic retrieval | Embedding-based chunk matching with in-memory similarity scoring |
+| 5 | Vector database | Persistent embeddings and similarity search with Supabase and pgvector |
 
 ## Branch Strategy
 
@@ -21,25 +22,65 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 - Day 2 work lives on `day-2-context-injection`.
 - Day 3 work lives on `day-3-manual-retrieval`.
 - Day 4 work lives on `day-4-semantic-retrieval`.
+- Day 5 work lives on `day-5-vector-database`.
 - Day branches are merged into `main` only when intentionally reviewed.
 
 ## Setup
 
+### 1. Install Dependencies
+
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
 ```
 
-Open http://localhost:3000.
+### 2. Configure `.env.local`
 
-## Environment Variables
+```bash
+cp .env.example .env.local
+```
+
+Add your OpenAI and Supabase credentials:
 
 ```bash
 OPENAI_API_KEY=
+OPENAI_MODEL=
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-`OPENAI_API_KEY` is read only by the Next.js backend route.
+`SUPABASE_SERVICE_ROLE_KEY` is server-only. Never prefix it with `NEXT_PUBLIC_`, expose it in client code, or commit it to Git.
+
+### 3. Apply The Supabase Migration
+
+Either paste the SQL from `supabase/migrations/20260711090255_create_site_chunks.sql` into the Supabase SQL Editor, or use the CLI with a linked project:
+
+```bash
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+### 4. Seed The Chunks
+
+Run this after the migration has been applied:
+
+```bash
+npm run seed
+```
+
+The seed command embeds the source chunks and upserts them by `id`, so it is safe to run again after content changes.
+
+### 5. Run The App
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Environment Variables
+
+All environment variables are read only by server-side code. `OPENAI_MODEL` is optional, and `OPENAI_EMBEDDING_MODEL` defaults to `text-embedding-3-small`.
 
 ## Documentation
 
@@ -47,3 +88,4 @@ OPENAI_API_KEY=
 - [Day 2: Context Injection](docs/day-2.md)
 - [Day 3: Manual Retrieval](docs/day-3.md)
 - [Day 4: Semantic Retrieval](docs/day-4.md)
+- [Day 5: Vector Database](docs/day-5.md)

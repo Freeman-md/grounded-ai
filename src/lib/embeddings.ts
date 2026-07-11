@@ -1,7 +1,7 @@
 import { getOpenAIClient } from "@/lib/openai";
 
 export const EMBEDDING_MODEL =
-  process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
+  process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small";
 
 export async function createEmbedding(input: string) {
   const response = await getOpenAIClient().embeddings.create({

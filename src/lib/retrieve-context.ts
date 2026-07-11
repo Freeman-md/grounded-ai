@@ -1,56 +1,38 @@
-import { siteKnowledgeChunks, type SiteKnowledgeChunk } from "@/data/site-chunks";
-import { cosineSimilarity } from "@/lib/cosine-similarity";
+import type { SiteKnowledgeChunk } from "@/data/site-chunks";
 import { createEmbedding } from "@/lib/embeddings";
+import { getSupabaseAdmin } from "@/lib/supabase/server";
 
 export type RetrievedSiteChunk = SiteKnowledgeChunk & {
   score: number;
 };
 
-const MIN_SIMILARITY = 0.25;
-const chunkEmbeddingCache = new Map<string, Promise<number[]>>();
+type MatchSiteChunkRow = SiteKnowledgeChunk & {
+  similarity: number;
+};
 
-function toSearchableText(chunk: SiteKnowledgeChunk) {
-  return [
-    `Title: ${chunk.title}`,
-    `Category: ${chunk.category}`,
-    `Keywords: ${chunk.keywords.join(", ")}`,
-    `Content: ${chunk.content}`,
-  ].join("\n");
-}
+const DEFAULT_MATCH_THRESHOLD = 0.25;
 
-function getChunkEmbedding(chunk: SiteKnowledgeChunk) {
-  const cached = chunkEmbeddingCache.get(chunk.id);
+export async function retrieveRelevantContext(
+  question: string,
+  limit = 4,
+  threshold = DEFAULT_MATCH_THRESHOLD
+) {
+  const supabase = getSupabaseAdmin();
+  const questionEmbedding = await createEmbedding(question);
+  const { data, error } = await supabase.rpc("match_site_chunks", {
+    query_embedding: questionEmbedding,
+    match_threshold: threshold,
+    match_count: limit,
+  });
 
-  if (cached) {
-    return cached;
+  if (error) {
+    throw new Error(`Knowledge base search failed: ${error.message}`);
   }
 
-  const embeddingPromise = createEmbedding(toSearchableText(chunk));
-  chunkEmbeddingCache.set(chunk.id, embeddingPromise);
-
-  return embeddingPromise;
-}
-
-export async function retrieveRelevantContext(question: string, limit = 4) {
-  const questionEmbedding = await createEmbedding(question);
-  const scoredChunks = await Promise.all(
-    siteKnowledgeChunks.map(async (chunk) => {
-      const chunkEmbedding = await getChunkEmbedding(chunk);
-
-      return {
-        ...chunk,
-        score: cosineSimilarity(questionEmbedding, chunkEmbedding),
-      };
+  return ((data ?? []) as MatchSiteChunkRow[]).map(
+    ({ similarity, ...chunk }) => ({
+      ...chunk,
+      score: similarity,
     })
   );
-
-  const rankedChunks = scoredChunks
-    .filter((chunk) => chunk.score > 0)
-    .sort((left, right) => right.score - left.score);
-
-  if (!rankedChunks[0] || rankedChunks[0].score < MIN_SIMILARITY) {
-    return [];
-  }
-
-  return rankedChunks.slice(0, limit);
 }
