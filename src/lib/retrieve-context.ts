@@ -14,7 +14,14 @@ type MatchSiteChunkRow = SiteKnowledgeChunk & {
 export async function retrieveRelevantContext(question: string) {
   const supabase = getSupabaseAdmin();
   const { matchCount, matchThreshold } = getRagConfig();
-  const questionEmbedding = await createEmbedding(question);
+  let questionEmbedding: number[];
+
+  try {
+    questionEmbedding = await createEmbedding(question);
+  } catch (error) {
+    throw new Error("Question embedding failed.", { cause: error });
+  }
+
   const { data, error } = await supabase.rpc("match_site_chunks", {
     query_embedding: questionEmbedding,
     match_threshold: matchThreshold,
@@ -22,7 +29,7 @@ export async function retrieveRelevantContext(question: string) {
   });
 
   if (error) {
-    throw new Error(`Knowledge base search failed: ${error.message}`);
+    throw new Error("Knowledge base search failed.", { cause: error });
   }
 
   return ((data ?? []) as MatchSiteChunkRow[]).map(

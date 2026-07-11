@@ -5,6 +5,7 @@ import { LoaderCircle, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { suggestedQuestions } from "@/data/evaluation-cases";
 import { cn } from "@/lib/utils";
 
 type Message = {
@@ -29,6 +30,22 @@ const initialMessages: Message[] = [
       "Ask me about the site. I answer only when relevant website evidence is available, and grounded answers include their sources.",
   },
 ];
+
+function getSafeSourceHref(url: string) {
+  if (url.startsWith("/") && !url.startsWith("//")) {
+    return url;
+  }
+
+  try {
+    const parsedUrl = new URL(url);
+
+    return parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:"
+      ? parsedUrl.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export function Chat() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -115,18 +132,18 @@ export function Chat() {
       <header className="mb-7 grid gap-5 border-b pb-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Grounded AI / Day 6
+            Grounded AI / Day 7
           </p>
           <h1 className="max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.9] tracking-normal text-foreground sm:text-6xl">
-            Grounding Guardrails
+            Complete Grounded Pipeline
           </h1>
           <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-            The assistant answers only when relevant evidence is available. Grounded answers cite sources; weak evidence leads to a clear refusal.
+            A complete retrieval, evidence-gating, generation and citation pipeline for grounded answers.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm">
           <span className="size-2 rounded-full bg-primary" />
-          Evidence gated
+          Complete pipeline
         </div>
       </header>
 
@@ -161,17 +178,32 @@ export function Chat() {
                     Sources used in this answer
                   </p>
                   <div className="flex flex-col gap-2">
-                    {message.sources.map((source) => (
-                      <div
-                        key={source.id}
-                        className="rounded-md border bg-background/70 px-3 py-2 text-xs text-muted-foreground"
-                      >
-                        <div className="font-medium text-foreground">
-                          [{source.citation}] {source.title}
+                    {message.sources.map((source) => {
+                      const href = getSafeSourceHref(source.url);
+
+                      return (
+                        <div
+                          key={source.id}
+                          className="rounded-md border bg-background/70 px-3 py-2 text-xs text-muted-foreground"
+                        >
+                          <div className="font-medium text-foreground">
+                            [{source.citation}] {source.title}
+                          </div>
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="underline-offset-4 hover:text-foreground hover:underline"
+                            >
+                              {source.url}
+                            </a>
+                          ) : (
+                            <div>{source.url}</div>
+                          )}
                         </div>
-                        <div>{source.url}</div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -190,6 +222,27 @@ export function Chat() {
           onSubmit={handleSubmit}
           className="flex flex-col gap-3 border-t bg-muted/40 p-4"
         >
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-muted-foreground">
+              Try one of these, or ask your own question.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {suggestedQuestions.map((question) => (
+                <Button
+                  key={question}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-auto max-w-full whitespace-normal py-1.5 text-left"
+                  disabled={isLoading}
+                  onClick={() => setInput(question)}
+                >
+                  {question}
+                </Button>
+              ))}
+            </div>
+          </div>
+
           {error ? (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}

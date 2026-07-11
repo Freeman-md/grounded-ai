@@ -2,7 +2,7 @@
 
 Grounded AI is a 7-day engineering series that shows how a production-quality AI assistant evolves from a simple LLM call into a grounded RAG pipeline.
 
-Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces word matching with embeddings. Day 5 moves the chunks and embeddings into Supabase so retrieval persists across server restarts. Day 6 adds an evidence gate so weak retrieval skips the LLM and grounded answers must cite their sources.
+Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introduces manual retrieval with hardcoded chunks. Day 4 replaces word matching with embeddings. Day 5 moves the chunks and embeddings into Supabase so retrieval persists across server restarts. Day 6 adds evidence gating and citations. Day 7 brings the complete workflow behind one service and adds repeatable evaluation.
 
 ## Published Days
 
@@ -14,6 +14,7 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 | 4 | Semantic retrieval | Embedding-based chunk matching with in-memory similarity scoring |
 | 5 | Vector database | Persistent embeddings and similarity search with Supabase and pgvector |
 | 6 | Grounding guardrails | Evidence gating, deterministic refusal and cited answers |
+| 7 | Complete grounded pipeline | End-to-end orchestration and repeatable evaluation |
 
 ## Branch Strategy
 
@@ -25,6 +26,7 @@ Day 1 proves the basic LLM loop. Day 2 adds curated prompt context. Day 3 introd
 - Day 4 work lives on `day-4-semantic-retrieval`.
 - Day 5 work lives on `day-5-vector-database`.
 - Day 6 work lives on `day-6-grounding-guardrails`.
+- Day 7 work lives on `day-7-complete-pipeline`.
 - Day branches are merged into `main` only when intentionally reviewed.
 
 ## Setup
@@ -93,7 +95,65 @@ All environment variables are read only by server-side code. `OPENAI_MODEL` is o
 - `grounded`: relevant chunks were retrieved, the LLM answered from that context, and every citation was validated.
 - `insufficient_context`: retrieval returned no evidence, or the model response lacked valid citations. The assistant returns a safe response and no sources.
 
-Weak retrieval skips the LLM entirely. No database migration is required for Day 6; keep using the Day 5 Supabase migration and seed workflow.
+Weak retrieval skips the LLM entirely. Day 7 requires no new database migration; keep using the Day 5 Supabase migration and seed workflow.
+
+## Evaluation
+
+```bash
+npm run eval:retrieval
+npm run eval:live
+```
+
+`eval:retrieval` performs OpenAI embedding and Supabase requests, checks retrieved source IDs and refusals, and skips answer generation. `eval:live` runs the complete OpenAI and Supabase pipeline, including generation and citation validation. Both commands require valid `.env.local` values. Live evaluations may incur API usage costs, and generated wording may vary even when the required behavior remains stable.
+
+## Complete Architecture
+
+```text
+User question
+      ↓
+Next.js API route
+      ↓
+Grounded pipeline service
+      ↓
+Question embedding
+      ↓
+Supabase + pgvector retrieval
+      ↓
+Evidence gate
+   ↙         ↘
+Weak          Strong
+evidence      evidence
+   ↓             ↓
+Safe refusal   Numbered context
+                 ↓
+                LLM
+                 ↓
+          Citation validation
+                 ↓
+        Grounded answer + cited sources
+```
+
+## What This Project Demonstrates
+
+- A layered progression from a basic LLM call to persistent semantic retrieval.
+- Server-only OpenAI and Supabase access.
+- An explicit evidence gate before generation.
+- Deterministic refusal when retrieval is too weak.
+- Numbered context, inline citation validation, and cited-source filtering.
+- A reusable grounded pipeline shared by the API and live evaluator.
+- Separate retrieval and end-to-end evaluation workflows.
+
+This is an educational production-quality progression, not a claim that the application is universally production-ready.
+
+## What This Project Does Not Yet Include
+
+- Authentication or per-user permissions.
+- Persistent conversation history.
+- Automatic content ingestion or content freshness monitoring.
+- Hybrid retrieval or reranking.
+- Production tracing and observability.
+- Large-scale load testing.
+- A comprehensive security review.
 
 ## Documentation
 
@@ -103,3 +163,4 @@ Weak retrieval skips the LLM entirely. No database migration is required for Day
 - [Day 4: Semantic Retrieval](docs/day-4.md)
 - [Day 5: Vector Database](docs/day-5.md)
 - [Day 6: Grounding Guardrails](docs/day-6.md)
+- [Day 7: Complete Grounded Pipeline](docs/day-7.md)
