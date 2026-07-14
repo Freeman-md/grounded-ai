@@ -92,10 +92,10 @@ All environment variables are read only by server-side code. `OPENAI_MODEL` is o
 
 ## Answer Statuses
 
-- `grounded`: relevant chunks were retrieved, the LLM answered from that context, and every citation was validated.
-- `insufficient_context`: retrieval returned no evidence, or the model response lacked valid citations. The assistant returns a safe response and no sources.
+- `grounded`: the response uses retrieved website context and every returned citation was validated. It can include a concise, sourced pointer when the exact detail is not present.
+- `insufficient_context`: retrieval returned no chunks, or the model response lacked valid citations. The assistant returns a safe response and no sources.
 
-Weak retrieval skips the LLM entirely. Day 7 requires no new database migration; keep using the Day 5 Supabase migration and seed workflow.
+When retrieval returns no chunks, the app skips the LLM entirely. Day 7 requires no new database migration; keep using the Day 5 Supabase migration and seed workflow.
 
 ## Evaluation
 
@@ -104,7 +104,7 @@ npm run eval:retrieval
 npm run eval:live
 ```
 
-`eval:retrieval` performs OpenAI embedding and Supabase requests, checks retrieved source IDs and refusals, and skips answer generation. `eval:live` runs the complete OpenAI and Supabase pipeline, including generation and citation validation. Both commands require valid `.env.local` values. Live evaluations may incur API usage costs, and generated wording may vary even when the required behavior remains stable.
+`eval:retrieval` performs OpenAI embedding and Supabase requests, checks that answerable questions retrieve their expected sources, and skips answer generation. Unsupported questions are observed there but checked for safe abstention by `eval:live`. Both commands require valid `.env.local` values. Live evaluations may incur API usage costs, and generated wording may vary even when the required behavior remains stable.
 
 ## Complete Architecture
 

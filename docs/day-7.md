@@ -18,7 +18,7 @@ The extracted service can now be called by both the API route and the live evalu
 - The grounded pipeline normalizes the question and orchestrates the workflow.
 - The embedding helper converts the question into a vector.
 - Supabase and pgvector retrieve chunks above the configured threshold.
-- The evidence gate chooses between deterministic refusal and generation.
+- The evidence gate returns a deterministic refusal when retrieval produces no chunks; otherwise the model receives numbered context.
 - The LLM answers only from numbered website context.
 - Citation utilities reject missing or unavailable source markers.
 - The response returns only sources cited by the accepted answer.
@@ -44,11 +44,11 @@ Generated wording may change between runs. The required behavior is stable: the 
 
 ## Insufficient-Context Lifecycle
 
-If retrieval returns no chunks above the threshold, the service returns the deterministic refusal and never calls the generation model. If generation returns no citations or an unavailable source number, the raw output is discarded and replaced with the verified fallback. Both paths return `status: "insufficient_context"` and no sources.
+If retrieval returns no chunks above the threshold, the service returns the deterministic refusal and never calls the generation model. If generation returns no citations or an unavailable source number, the raw output is discarded and replaced with the verified fallback. When a retrieved source identifies a relevant page but not the exact requested detail, the model may point to that page without inventing the missing value.
 
 ## Evaluation Dataset
 
-`src/data/evaluation-cases.ts` contains 11 cases using real knowledge-base chunk IDs. The set includes direct questions, semantic wording variations, a multi-source question, broad positioning, unsupported salary and birth-date questions, and a related-but-unsupported exact email question.
+`src/data/evaluation-cases.ts` contains 11 cases using real knowledge-base chunk IDs. The set includes direct questions, semantic wording variations, a multi-source question, broad positioning, unsupported salary and birth-date questions, and a partially answerable exact email question.
 
 Each case defines:
 
@@ -56,7 +56,7 @@ Each case defines:
 {
   id: string;
   question: string;
-  expectedStatus: "grounded" | "insufficient_context";
+  expectedBehavior: "answer" | "abstain";
   expectedSourceIds?: string[];
   description: string;
 }
@@ -76,11 +76,11 @@ Separating these layers makes failures easier to interpret. A retrieval failure 
 
 ## What Retrieval Evaluation Measures
 
-Retrieval evaluation checks whether relevant chunks are found, unsupported questions are rejected, and expected source IDs appear. It calls OpenAI only for embeddings and calls Supabase for vector search; it does not generate answers.
+Retrieval evaluation checks that answerable questions retrieve their expected source IDs. Unsupported questions are shown for visibility but are not scored as retrieval failures, because semantic retrieval can return related chunks without proving the requested fact exists. It calls OpenAI only for embeddings and calls Supabase for vector search; it does not generate answers.
 
 ## What Live Evaluation Measures
 
-Live evaluation checks retrieval, evidence gating, answer generation, inline citations, citation validation, final status, and cited sources. It makes complete live OpenAI and Supabase requests and may incur usage costs.
+Live evaluation checks grounded answers for expected sources and valid inline citations. For unsupported questions, it checks that the response explicitly says the detail is unavailable rather than making one up. It makes complete live OpenAI and Supabase requests and may incur usage costs.
 
 ## Why Answers Do Not Use Exact-String Assertions
 

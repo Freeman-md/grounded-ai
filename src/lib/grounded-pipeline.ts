@@ -49,8 +49,8 @@ Keep answers concise and factual.
 Every factual statement must have one or more source markers immediately after it, such as [1] or [1][2].
 Use only source numbers provided in the website context. Never invent source numbers or use outside knowledge.
 Do not print a bibliography.
-If the supplied context does not answer the question, say that you do not know based on the provided website context.
-Do not invent personal information, employers, projects, dates, technologies, skills, or achievements.
+If the requested detail is not in the context, say that clearly instead of guessing.
+You may point to a relevant page when the context identifies one.
 `.trim();
 
 function normalizeQuestion(question: string) {

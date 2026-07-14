@@ -15,11 +15,7 @@ async function evaluateGroundedPipeline() {
   requireEnvironmentVariable("SUPABASE_URL");
   requireEnvironmentVariable("SUPABASE_SERVICE_ROLE_KEY");
 
-  const {
-    INSUFFICIENT_CONTEXT_ANSWER,
-    UNVERIFIED_ANSWER,
-    runGroundedPipeline,
-  } = await import("../src/lib/grounded-pipeline");
+  const { runGroundedPipeline } = await import("../src/lib/grounded-pipeline");
   let passed = 0;
 
   console.log(
@@ -28,28 +24,29 @@ async function evaluateGroundedPipeline() {
 
   for (const evaluationCase of evaluationCases) {
     const result = await runGroundedPipeline(evaluationCase.question);
-    let casePassed = result.status === evaluationCase.expectedStatus;
+    const sourceIds = result.sources.map((source) => source.id);
+    const citationsMatch = result.sources.every((source) =>
+      result.answer.includes("[" + source.citation + "]")
+    );
+    let casePassed = citationsMatch;
 
-    if (result.status === "grounded") {
-      const sourceIds = result.sources.map((source) => source.id);
-      const citationsMatch = result.sources.every((source) =>
-        result.answer.includes(`[${source.citation}]`)
-      );
+    if (evaluationCase.expectedBehavior === "answer") {
       const expectedSourceFound =
         !evaluationCase.expectedSourceIds?.length ||
         evaluationCase.expectedSourceIds.some((id) => sourceIds.includes(id));
 
       casePassed =
         casePassed &&
+        result.status === "grounded" &&
         result.answer.trim().length > 0 &&
         result.sources.length > 0 &&
-        citationsMatch &&
         expectedSourceFound;
     } else {
       casePassed =
         casePassed &&
-        result.sources.length === 0 &&
-        [INSUFFICIENT_CONTEXT_ANSWER, UNVERIFIED_ANSWER].includes(result.answer);
+        /\b(i don['’]t (know|have)|not (available|included|provided|listed)|does not (include|provide|list)|no (information|details|mention))\b/i.test(
+          result.answer
+        );
     }
 
     if (casePassed) {
@@ -57,11 +54,15 @@ async function evaluateGroundedPipeline() {
     }
 
     console.log(`${casePassed ? "PASS" : "FAIL"} ${evaluationCase.id}`);
-    console.log(`Expected: ${evaluationCase.expectedStatus}`);
-    console.log(`Actual: ${result.status}`);
+    console.log("Expected: " + evaluationCase.expectedBehavior);
+    console.log("Actual: " + result.status);
     console.log(
-      `Sources: ${result.sources.map((source) => source.id).join(", ") || "none"}`
+      "Sources: " +
+        (result.sources.map((source) => source.id).join(", ") || "none")
     );
+    if (evaluationCase.expectedBehavior === "abstain") {
+      console.log("Answer: " + result.answer);
+    }
   }
 
   console.log(

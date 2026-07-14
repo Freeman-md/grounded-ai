@@ -47,6 +47,33 @@ test("weak evidence returns a deterministic refusal without generation", async (
   });
 });
 
+test("allows grounded partial help without inventing an exact email", async () => {
+  const result = await runGroundedPipeline(
+    "What exact email address should I use to contact Freeman?",
+    {
+      retrieveContext: async () => [
+        {
+          ...chunks[0],
+          id: "contact-availability",
+          title: "Contact and availability",
+          category: "contact",
+          content:
+            "The site contact details are the right place for project discussions.",
+        },
+      ],
+      generateAnswer: async () =>
+        "The contact page is the right place to find contact details, but the exact email is not included here. [1]",
+    }
+  );
+
+  assert.equal(result.status, "grounded");
+  if (result.status === "grounded") {
+    assert.deepEqual(result.sources.map((source) => source.id), [
+      "contact-availability",
+    ]);
+  }
+});
+
 test("normalizes the question before retrieval", async () => {
   let retrievedQuestion = "";
 
